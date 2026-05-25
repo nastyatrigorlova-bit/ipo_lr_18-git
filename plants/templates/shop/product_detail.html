@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.name }} — Подробная информация</title>
+</head>
+<body>
+    <p><a href="{% url 'plants:product_list' %}">⬅️ Вернуться в каталог растений</a></p>
+    
+    <hr>
+
+    <div style="display: flex; gap: 40px; margin-top: 20px;">
+        <!-- Изображение товара (если оно загружено) -->
+        <div>
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width: 350px; border: 1px solid #ccc; border-radius: 8px;">
+            {% else %}
+                <div style="width: 250px; height: 250px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc;">
+                    <span>Нет фото</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Подробная информация из базы данных -->
+        <div>
+            <h1>{{ product.name }}</h1>
+            
+            <p style="font-size: 18px;">Цена: <strong style="color: green;">{{ product.price }} руб.</strong></p>
+            <p><strong>Остаток на складе:</strong> {{ product.stock }} шт.</p>
+            
+            <p><strong>Категория:</strong> {{ product.category.name }}</p>
+            <p><strong>Производитель:</strong> {{ product.manufacturer.name }} ({{ product.manufacturer.country }})</p>
+            
+            <div style="margin-top: 20px; max-width: 500px;">
+                <h3>Описание растения:</h3>
+                <p style="line-height: 1.6; color: #333;">{{ product.description }}</p>
+            </div>
+
+            <!-- Кнопка быстрой покупки из карточки -->
+            <div style="margin-top: 30px;">
+                <a href="{% url 'plants:add_to_cart' product.id %}">
+                    <button style="padding: 10px 20px; font-size: 16px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;" {% if product.stock == 0 %}disabled{% endif %}>
+                        {% if product.stock > 0 %}🛒 Добавить в корзину{% else %}Нет в наличии{% endif %}
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

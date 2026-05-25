@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Корзина покупок</title>
+</head>
+<body>
+    <h1>🛒 Ваша корзина покупок</h1>
+    <p><a href="{% url 'plants:product_list' %}">⬅️ Вернуться в каталог растений</a></p>
+
+    <table border="1" cellpadding="10" style="border-collapse: collapse; width: 100%; margin-top: 20px;">
+        <thead style="background-color: #f2f2f2;">
+            <tr>
+                <th>Название растения</th>
+                <th>Количество</th>
+                <th>Цена за шт.</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <!-- 1. Название товара -->
+                <td><strong>{{ item.product.name }}</strong></td>
+                
+                <!-- 2. Форма изменения количества (Задание 2.4) -->
+                <td>
+                    <form method="post" action="{% url 'plants:update_cart' item.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" style="width: 50px; padding: 3px;">
+                        <button type="submit" style="cursor: pointer;">🔄 Обновить</button>
+                    </form>
+                </td>
+                
+                <!-- 3. Цена -->
+                <td>{{ item.product.price }} руб.</td>
+                
+                <!-- 4. КНОПКА УДАЛЕНИЯ (Задание 2.5) -->
+                <td>
+                    <a href="{% url 'plants:remove_from_cart' item.id %}" onclick="return confirm('Вы уверены, что хотите удалить этот товар?');" style="color: red; text-decoration: none; font-weight: bold;">
+                        ❌ Удалить
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 3px0px; color: #666;">
+                    <h3>Ваша корзина пуста</h3>
+                    <p>Перейдите в каталог, чтобы добавить товары.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr style="margin-top: 30px;">
+    <!-- Общая стоимость (Задание 2.6) -->
+    <h2>Итоговая стоимость: <span style="color: green;">{{ total_price }} руб.</span></h2>
+</body>
+</html>
